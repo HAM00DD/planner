@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مفكرتي</title>
+<meta name="theme-color" content="#faf5ec">
+<meta name="description" content="مفكرة يومية على التليفون: النهاردة، الأسبوع، الشهر، السنة، ومكاسبك. كل حاجة على جهازك.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مفكرتي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app"></div>
+<nav id="tabs" aria-label="الأقسام">
+  <a href="#/today" data-s="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>النهاردة</span></a>
+  <a href="#/week" data-s="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3.2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>الأسبوع</span></a>
+  <a href="#/month" data-s="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="7.4" height="7.4" rx="1.8"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="1.8"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="1.8"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="1.8"/></svg><span>الشهر</span></a>
+  <a href="#/year" data-s="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12C12 8 9.2 5.6 4.8 5.6c0 4.4 3.2 6.4 7.2 6.4Z"/><path d="M12 13.6c0-3.2 2.6-5.2 6.4-5.2 0 3.6-2.6 5.2-6.4 5.2Z"/></svg><span>السنة</span></a>
+  <a href="#/more" data-s="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>المزيد</span></a>
+</nav>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<script src="core.js"></script>
+<script src="screens-day.js"></script>
+<script src="screens-month.js"></script>
+<script src="screens-more.js"></script>
+<script>P.start();</script>
+</body>
+</html>

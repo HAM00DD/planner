@@ -1,4 +1,4 @@
-var CACHE = 'planner-v3';
+var CACHE = 'planner-v4';
 var FILES = ['./', './index.html', './styles.css', './core.js', './screens-day.js',
   './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg'];
 
@@ -22,14 +22,15 @@ self.addEventListener('fetch', function (e) {
   var u;
   try { u = new URL(req.url); } catch (err) { return; }
   if (u.origin !== self.location.origin) return;
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(req).then(function (res) {
-      if (res && res.status === 200 && res.type === 'basic') {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      }
-      return res;
-    }).catch(function () { return hit; });
-    return hit || net;
+  e.respondWith(fetch(req).then(function (res) {
+    if (res && res.status === 200 && res.type === 'basic') {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+    }
+    return res;
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || caches.match('./index.html');
+    });
   }));
 });

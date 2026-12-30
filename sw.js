@@ -1,5 +1,5 @@
 var CACHE = 'planner-v4';
-var FILES = ['./', './index.html', './styles.css', './core.js', './screens-day.js',
+var FILES = ['./', './index.html', './styles.css', './fix.css', './core.js', './screens-day.js',
   './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (e) {

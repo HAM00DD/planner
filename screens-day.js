@@ -1,117 +1,184 @@
-/* screens: shared pieces, today, week */
+/* screens: today, week */
 (function (P) {
   'use strict';
-  var CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.5 3.6 7.3-8"/></svg>';
 
-  P.row = function (base, item, ph) {
-    item = item || { t: '', d: false };
-    return '<li class="ln' + (item.d ? ' done' : '') + '">' +
-      '<button type="button" class="tk' + (item.d ? ' on' : '') + '" data-act="tg" data-tg="' + base + '.d" aria-label="علّم">' +
-      '<i>' + CHECK + '</i></button>' +
-      '<input type="text" data-in="' + base + '.t" value="' + P.esc(item.t) + '" placeholder="' + P.esc(ph || '') + '" autocomplete="off" enterkeyhint="done">' +
-      '</li>';
-  };
-  P.rows = function (base, items, n, ph) {
-    var h = '';
-    for (var i = 0; i < n; i++) h += P.row(base + '.' + i, items[i], ph);
-    return h;
-  };
-  P.plain = function (base, item, ph) {
-    item = item || { t: '' };
-    return '<li class="ln"><input type="text" data-in="' + base + '.t" value="' + P.esc(item.t) + '" placeholder="' + P.esc(ph || '') + '" autocomplete="off"></li>';
-  };
-  P.plainRows = function (base, items, n, ph) {
-    var h = '';
-    for (var i = 0; i < n; i++) h += P.plain(base + '.' + i, items[i], ph);
-    return h;
-  };
-  P.field = function (label, path, val, ph) {
-    return '<label class="fld"><span>' + P.esc(label) + '</span>' +
-      '<input type="text" data-in="' + path + '" value="' + P.esc(val || '') + '" placeholder="' + P.esc(ph || '') + '" autocomplete="off"></label>';
-  };
-  P.area = function (label, path, val, ph) {
-    return '<label class="fld area"><span>' + P.esc(label) + '</span>' +
-      '<textarea data-in="' + path + '" rows="3" placeholder="' + P.esc(ph || '') + '">' + P.esc(val || '') + '</textarea></label>';
-  };
-  P.editList = function (path, items, ph, addPh, id) {
-    var h = '<ul class="plist">';
-    items.forEach(function (it, i) {
-      h += '<li class="pitem"><input type="text" data-in="' + path + '.' + i + '.t" value="' + P.esc(it.t) + '" placeholder="' + P.esc(ph) + '" autocomplete="off">' +
-        '<button type="button" class="del" data-act="del" data-path="' + path + '" data-i="' + i + '" aria-label="شيل">×</button></li>';
+  function dayStats(k) {
+    var d = P.day(k), done = 0, total = 0;
+    (d.l || []).forEach(function (x) { if (x.t && x.t.trim()) total++; if (x.d) done++; });
+    (d.h || []).forEach(function (x) { total++; if (x) done++; });
+    return { done: done, total: total };
+  }
+  P.dayStats = dayStats;
+
+  function moodRow(k) {
+    var day = P.day(k);
+    var h = '<div class="moodbar">';
+    h += '<div class="mrow"><span class="mlab">مزاجك</span><div class="mdots">';
+    P.MOODS.forEach(function (m, i) {
+      var v = i + 1;
+      h += '<button type="button" class="mdot' + (day.mo === v ? ' on' : '') + '" data-act="mood" data-k="' + k + '" data-v="' + v +
+        '" style="--mc:' + m.c + '" aria-label="' + P.esc(m.k) + '" aria-pressed="' + (day.mo === v) + '"><i></i></button>';
     });
-    h += '</ul>';
-    if (addPh) {
-      h += '<div class="addrow"><input id="' + id + '" placeholder="' + P.esc(addPh) + '" autocomplete="off">' +
-        '<button type="button" class="plus" data-act="add" data-path="' + path + '" data-from="#' + id + '" aria-label="زود">+</button></div>';
-    }
+    h += '</div></div>';
+    h += '<div class="mrow"><span class="mlab">طاقتك</span><div class="echips">';
+    P.ENERGIES.forEach(function (m, i) {
+      var v = i + 1;
+      h += '<button type="button" class="echip' + (day.en === v ? ' on' : '') + '" data-act="energy" data-k="' + k + '" data-v="' + v + '">' +
+        P.esc(m.k) + '</button>';
+    });
+    h += '</div></div></div>';
     return h;
-  };
-  P.head = function (kicker, title, side) {
-    return '<header class="hd"><div><p class="k">' + kicker + '</p><h1>' + title + '</h1></div>' +
-      '<div class="side">' + (side || '') + '</div></header>';
-  };
-  P.arrows = function (backHref, fwdHref) {
-    return '<div class="arrows">' +
-      '<button type="button" data-act="go" data-href="' + backHref + '" aria-label="اللي فات">‹</button>' +
-      '<button type="button" data-act="go" data-href="' + fwdHref + '" aria-label="الجاي">›</button></div>';
-  };
+  }
 
-  /* ---------- today ---------- */
+  /* ---------------- today ---------------- */
   P.screens.today = function (r) {
     var key = r.a || P.todayKey();
     var d = P.parse(key), n = P.weekNo(key), w = P.week(n), day = P.day(key);
     var isT = key === P.todayKey();
-    var h = P.head(isT ? 'النهاردة' : 'يوم', P.AD[d.getDay()] + ' <b>' + P.ar(d.getDate()) + '</b> ' + P.AM[d.getMonth()],
-      P.flower(0) + '<a class="chip" href="#/week">أسبوع ' + P.ar(n) + '</a>');
-    if (!isT) h += '<p class="lead"><a href="#/today">رجوع للنهاردة</a></p>';
-    h += '<section class="blk"><h2>٣ حاجات مهمة الأسبوع ده</h2><ul class="lines">' +
-      P.rows('weeks.' + n + '.focus', w.focus, 3) + '</ul></section>';
-    h += '<section class="blk"><h2>النهاردة</h2><ul class="lines">' +
-      P.rows('days.' + key + '.l', day.l, 3) + '</ul></section>';
-    h += '<section class="blk habits">';
-    P.state.habits.forEach(function (hb, i) {
-      h += '<button type="button" class="pill' + (day.h[i] ? ' on' : '') + '" data-act="tg" data-tg="days.' + key + '.h.' + i + '">' +
-        P.esc(hb.t || 'عادة') + '</button>';
+    var st = dayStats(key);
+    var prev = P.ymd(P.addDays(d, -1)), next = P.ymd(P.addDays(d, 1));
+
+    var h = '<div class="screen" data-swipe data-prev="#/today/' + prev + '" data-next="#/today/' + next + '" data-pull="1">';
+    h += '<div id="pullhint" class="pullhint"></div>';
+
+    h += '<header class="hd">' +
+      '<div class="hmain"><div class="htext">' +
+      '<p class="k">' + (isT ? 'النهاردة' : 'يوم') + '</p>' +
+      '<h1>' + P.AD[d.getDay()] + ' <b>' + P.ar(d.getDate()) + '</b> ' + P.AM[d.getMonth()] + '</h1>' +
+      '</div></div>' +
+      '<div class="side"><div class="ringbox" data-daycount="' + key + '">' + P.ring(st.done, st.total) + '</div></div>' +
+      '</header>';
+
+    if (!isT) {
+      h += '<div class="crumbs"><a href="#/today">النهاردة</a><span>·</span><a href="#/week/' + n + '">أسبوع ' + P.ar(n) + '</a></div>';
+    }
+
+    /* yesterday leftovers, discoverable without the gesture */
+    var yk = P.ymd(P.addDays(d, -1)), yd = P.dayPeek(yk), left = 0;
+    if (yd) (yd.l || []).forEach(function (x) { if (x.t && x.t.trim() && !x.d) left++; });
+    if (left && isT) {
+      h += '<button type="button" class="carry" data-act="carry"><span>' + P.ar(left) + ' من امبارح لسه</span><em>انقلهم</em></button>';
+    }
+
+    h += moodRow(key);
+
+    /* today */
+    var items = '';
+    day.l.forEach(function (it, i) {
+      items += P.line({ path: 'days.' + key + '.l.' + i, ph: i === 0 ? 'أول حاجة' : (i === 1 ? 'تاني حاجة' : 'تالت حاجة'), list: 'days.' + key + '.l', i: i });
     });
-    h += '<button type="button" class="pill rest' + (day.rest ? ' on' : '') + '" data-act="tg" data-tg="days.' + key + '.rest">راحة</button>';
-    h += '</section>';
-    h += '<section class="blk"><div class="fld"><span>حاجة عدت حلو</span>' +
-      '<input type="text" data-in="days.' + key + '.right" value="' + P.esc(day.right) + '" autocomplete="off"></div></section>';
+    h += '<section class="blk main">' +
+      '<div class="mhead"><h2>حاجات النهاردة</h2><span class="mcount"><b data-count="' + st.done + '">' + P.ar(st.done) + '</b><span class="mtot"> من ' + P.ar(st.total) + '</span></span></div>' +
+      '<ul class="lines grow" data-dd="days.' + key + '.l">' + items + '</ul>' +
+      '<button type="button" class="addbtn" data-act="addto" data-path="days.' + key + '.l" data-ph="حاجة كمان"><i>' + P.icon.plus + '</i>حاجة كمان</button>' +
+      '</section>';
+
+    /* habits */
+    var hb = '<div class="habits">';
+    P.state.habits.forEach(function (x, i) {
+      var on = !!day.h[i];
+      hb += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-tg="days.' + key + '.h.' + i + '" aria-pressed="' + on + '">' +
+        '<i class="pd"></i><span>' + P.esc(x.t || 'عادة') + '</span></button>';
+    });
+    hb += '<button type="button" class="pill rest' + (day.rest ? ' on' : '') + '" data-tg="days.' + key + '.rest">راحة</button>';
+    hb += '</div>';
+    h += P.sec('today-habits', 'العادات', hb, { closed: false });
+
+    /* something good */
+    h += '<section class="blk">' +
+      '<div class="fld one"><span class="lab">حاجة عدت حلو</span>' +
+      P.tx('days.' + key + '.right', day.right, 'ولو صغيرة') + '</div>' +
+      '</section>';
+
+    /* the week's three */
+    var focusBody = '<ul class="lines compact">' +
+      P.line({ path: 'weeks.' + n + '.focus.0', ph: 'أهم حاجة الأسبوع', lp: true }) +
+      P.line({ path: 'weeks.' + n + '.focus.1', ph: 'التانية' }) +
+      P.line({ path: 'weeks.' + n + '.focus.2', ph: 'التالتة' }) + '</ul>';
+    var focusSec = P.sec('today-focus', '٣ حاجات مهمة الأسبوع ده', focusBody, { cls: 'soft', closed: true });
+    h += focusSec;
+
+    h += '</div>';
+
+    P._after = function () {
+      P.countUp(document);
+    };
     return h;
   };
 
-  /* ---------- week ---------- */
+  /* ---------------- week ---------------- */
   P.screens.week = function (r) {
     var n = +r.a || P.weekNo(P.todayKey());
     if (n < 1) n = 1;
     var w = P.week(n), ws = P.weekStart(n), tk = P.todayKey();
-    var h = P.head('أسبوع ' + P.ar(n), 'من ' + P.dateLabel(ws), P.arrows('#/week/' + (n - 1), '#/week/' + (n + 1)));
+    var we = P.addDays(ws, 6);
 
-    h += '<section class="blk"><h2>جاي من الأسبوع اللي فات</h2><ul class="lines">' +
-      P.rows('weeks.' + n + '.carry', w.carry, 3) + '</ul></section>';
+    var h = '<div class="screen" data-swipe data-prev="#/week/' + (n - 1) + '" data-next="#/week/' + (n + 1) + '">';
+    h += '<header class="hd"><div class="hmain"><div class="htext">' +
+      '<p class="k">أسبوع ' + P.ar(n) + '</p>' +
+      '<h1>من ' + P.ar(ws.getDate()) + ' ' + P.AM[ws.getMonth()] + '</h1>' +
+      '<p class="hsub">لـ ' + P.ar(we.getDate()) + ' ' + P.AM[we.getMonth()] + '</p>' +
+      '</div></div>' +
+      '<div class="side"><div class="arrows">' +
+      '<button type="button" data-act="go" data-href="#/week/' + (n - 1) + '" aria-label="الأسبوع اللي فات">›</button>' +
+      '<button type="button" data-act="go" data-href="#/week/' + (n + 1) + '" aria-label="الأسبوع الجاي">‹</button>' +
+      '</div></div></header>';
 
-    h += '<section class="blk"><h2>٣ حاجات مهمة الأسبوع ده</h2><ul class="lines">' +
-      P.rows('weeks.' + n + '.focus', w.focus, 3) + '</ul></section>';
+    /* carry */
+    h += P.sec('w-carry', 'جاي من الأسبوع اللي فات',
+      P.lines('weeks.' + n + '.carry', Math.max(3, w.carry.length), 'حاجة كملتها', { dd: true }),
+      { closed: w.carry.every(function (x) { return !x.t; }) });
 
-    h += '<section class="blk"><h2>الأيام</h2><div class="strip">';
+    /* three that matter — draggable */
+    h += P.sec('w-focus', '٣ حاجات مهمة الأسبوع ده',
+      '<ul class="lines" data-dd="weeks.' + n + '.focus">' +
+      w.focus.map(function (it, i) {
+        return P.line({ path: 'weeks.' + n + '.focus.' + i, ph: i === 0 ? 'الأهم' : 'وبعدين', grip: true, list: 'weeks.' + n + '.focus', i: i });
+      }).join('') + '</ul>' +
+      '<p class="fine">اسحب من المقبض عشان ترتبهم.</p>');
+
+    /* the seven days */
+    var daysHtml = '';
     for (var i = 0; i < 7; i++) {
-      var k = P.ymd(P.addDays(ws, i)), lv = P.level(k);
-      h += '<a class="dc' + (lv ? ' l' + lv : '') + (lv === 'rest' ? ' rest' : '') + (k === tk ? ' now' : '') +
-        '" href="#/today/' + k + '"><span>' + P.SD[i] + '</span><i></i></a>';
+      var k = P.ymd(P.addDays(ws, i));
+      var day = P.day(k);
+      var st = dayStats(k);
+      var any = day.l.some(function (x) { return x.t && x.t.trim(); }) || day.mo || day.en;
+      var isToday = k === tk;
+      var open = isToday || any;
+      daysHtml += '<div class="daycard' + (isToday ? ' now' : '') + (open ? '' : ' closed') + '" data-dd="days.' + k + '.l" data-moodcell="' + k + '">' +
+        '<button type="button" class="dhead" data-act="sec" data-sec="dc.' + k + '" aria-expanded="' + open + '">' +
+        '<span class="dname">' + P.SD[i] + ' <b>' + P.ar(P.parse(k).getDate()) + '</b></span>' +
+        '<span class="ddots">' +
+        (day.mo ? '<i class="md" style="background:' + P.MOODS[day.mo - 1].c + '"></i>' : '') +
+        (st.done || isToday ? '<i class="pd' + (st.done ? ' on' : '') + '">' + P.ar(st.done) + '</i>' : '') +
+        '</span>' +
+        '<i class="chev"></i></button>' +
+        '<div class="dbody"' + (open ? '' : ' hidden') + '>' +
+        '<ul class="lines" data-dd="days.' + k + '.l">' +
+        day.l.map(function (it, j) {
+          return P.line({ path: 'days.' + k + '.l.' + j, ph: 'حاجة', grip: true, list: 'days.' + k + '.l', i: j, cls: 'sm' });
+        }).join('') + '</ul>' +
+        '<a class="dlink" href="#/today/' + k + '">افتح اليوم</a>' +
+        '</div></div>';
     }
-    h += '</div></section>';
+    h += P.sec('w-days', 'الأيام', '<div class="daycards">' + daysHtml + '</div><p class="fine">اسحب أي حاجة من المقبض وحطها على يوم تاني.</p>');
 
-    h += '<section class="blk"><h2>تفريغ الدماغ</h2>' +
-      '<p class="sub">أول ٣ أعملهم الأول</p><ul class="lines">' + P.plainRows('weeks.' + n + '.dump.first', w.dump.first, 3) + '</ul>' +
-      '<p class="sub">بعدين</p><ul class="lines">' + P.plainRows('weeks.' + n + '.dump.later', w.dump.later, 3) + '</ul>' +
-      '<p class="sub">مؤجل</p><ul class="lines">' + P.plainRows('weeks.' + n + '.dump.parked', w.dump.parked, 3) + '</ul>' +
-      '<p class="sub">مش بتاعي، سيبه</p><ul class="lines">' + P.plainRows('weeks.' + n + '.dump.letgo', w.dump.letgo, 3) + '</ul></section>';
+    /* brain dump */
+    var dump = '<p class="sub">أول ٣ أعملهم الأول</p>' + P.plains('weeks.' + n + '.dump.first', Math.max(3, w.dump.first.length), 'حاجة في دماغك') +
+      '<p class="sub">بعدين</p>' + P.plains('weeks.' + n + '.dump.later', Math.max(3, w.dump.later.length), 'حاجة تانية') +
+      '<p class="sub">مؤجل</p>' + P.plains('weeks.' + n + '.dump.parked', Math.max(3, w.dump.parked.length), 'بعدين خالص') +
+      '<p class="sub">مش بتاعي، سيبه</p>' + P.plains('weeks.' + n + '.dump.letgo', Math.max(3, w.dump.letgo.length), 'مش شغلك');
+    h += P.sec('w-dump', 'تفريغ الدماغ', dump, { closed: true });
 
-    h += '<section class="blk"><h2>مواعيد الأسبوع</h2>' + P.editList('weeks.' + n + '.appts', w.appts, 'ميعاد', 'زود ميعاد', 'add-appt') + '</section>';
-    h += '<section class="blk"><h2>متنساش</h2>' + P.editList('weeks.' + n + '.dont', w.dont, 'حاجة متتنسيش', 'زود', 'add-dont') + '</section>';
-    h += '<section class="blk"><h2>مستني حاجة</h2>' + P.editList('weeks.' + n + '.waiting', w.waiting, 'من مين أو إيه', 'زود', 'add-wait') + '</section>';
-    h += '<section class="blk"><h2>أول حاجة الأسبوع الجاي</h2><ul class="lines">' +
-      '<li class="ln"><input type="text" data-in="weeks.' + n + '.next" value="' + P.esc(w.next) + '" placeholder="حاجة واحدة" autocomplete="off"></li></ul></section>';
+    h += P.sec('w-appts', 'مواعيد الأسبوع', P.list('weeks.' + n + '.appts', 'ميعاد', 'زود ميعاد'), { closed: true });
+    h += P.sec('w-dont', 'متنساش', P.list('weeks.' + n + '.dont', 'حاجة متتنسيش', 'زود'), { closed: true });
+    h += P.sec('w-waiting', 'مستني حاجة', P.list('weeks.' + n + '.waiting', 'من مين أو إيه', 'زود'), { closed: true });
+    h += P.sec('w-next', 'أول حاجة الأسبوع الجاي',
+      P.field('', 'weeks.' + n + '.next', w.next, 'حاجة واحدة'), { closed: true });
+
+    h += '</div>';
+    P._after = function () { P.countUp(document); };
     return h;
   };
 })(window.P);

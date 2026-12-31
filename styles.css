@@ -220,11 +220,17 @@ input:focus,textarea:focus{outline:0}
 .htc.on{background:var(--pink2);border-color:var(--pink2);color:var(--rose-d)}
 
 /* ---------------- year ---------------- */
-.chart{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 0 0}
-.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px}
-.chart .col i{width:100%;max-width:18px;background:var(--pink2);border-radius:6px 6px 3px 3px;min-height:4px;
-  transition:height .5s cubic-bezier(.2,.8,.2,1)}
-.chart .col span{font-size:10.5px;color:var(--ink3)}
+.ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 4px}
+.ycell{background:var(--cream2);border-radius:12px;padding:8px 9px 10px;min-width:0}
+.ycell.on{background:var(--pink)}
+.yhead{display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-width:0}
+.yname{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ycell.on .yname{color:var(--rose-d)}
+.ynum{font:400 13px/1 var(--serif);color:var(--rose);flex:0 0 auto}
+.ybar{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.ybar i{display:block;height:100%;border-radius:99px;background:var(--rose);opacity:.8;
+  transition:width .55s cubic-bezier(.2,.8,.2,1)}
+html[data-theme="night"] .ybar{background:var(--line2)}
 .garden{padding:2px 0 4px}
 .mg{padding:10px 0 12px;border-bottom:1px solid var(--line)}
 .mg:last-child{border-bottom:0}

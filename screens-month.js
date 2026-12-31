@@ -127,15 +127,22 @@
       '<p class="hsub">' + P.ar(52) + ' أسبوع من ' + P.ar(start.getDate()) + ' ' + P.AM[start.getMonth()] + '</p>' +
       '</div></div></header>';
 
-    /* the honest chart */
-    var maxUsed = 1;
-    groups.forEach(function (g) { g.used = daysUsed(g.ym).used; if (g.used > maxUsed) maxUsed = g.used; });
-    h += '<section class="blk"><h2>السنة في عمود واحد</h2><div class="chart">';
+    /* the honest chart: one small block per month, twelve labels that fit */
+    var totalUsed = 0;
+    groups.forEach(function (g) { g.used = daysUsed(g.ym).used; totalUsed += g.used; });
+    h += '<section class="blk"><div class="mhead"><h2>السنة في نظرة</h2>' +
+      '<span class="mcount"><b data-count="' + totalUsed + '">' + P.ar(totalUsed) + '</b> يوم</span></div>';
+    h += '<div class="ygrid">';
     groups.forEach(function (g, gi) {
-      var pct = Math.round(g.used / 31 * 100);
-      h += '<div class="col" title="' + g.label + ': ' + g.used + ' يوم"><i style="height:' + Math.max(2, Math.round(pct * 0.9)) + '%"></i><span>' + (gi % 3 === 0 ? g.label.slice(0, 3) : '') + '</span></div>';
+      var pct = Math.min(100, Math.round(g.used / 31 * 100));
+      var lbl = g.label + ((gi === 0 || g.label === 'يناير') ? ' ' + P.ar(g.year) : '');
+      h += '<div class="ycell' + (g.used ? ' on' : '') + '">' +
+        '<div class="yhead"><span class="yname">' + lbl + '</span>' +
+        '<span class="ynum">' + (g.used ? P.ar(g.used) : '') + '</span></div>' +
+        '<div class="ybar"><i style="width:' + Math.max(0, pct) + '%"></i></div>' +
+        '</div>';
     });
-    h += '</div><p class="fine">كل عمود بيعد الأيام اللي فيها حاجة متعلمة أو عادة متعمولة. مش يوم مثالي، ومش درجة.</p></section>';
+    h += '</div><p class="fine">كل شهر بشريط: قد إيه فيه أيام اتعلمت فيها حاجة أو عملت عادة. مش يوم مثالي، ومش درجة.</p></section>';
 
     /* garden + month cards */
     h += '<section class="blk"><h2>الحديقة</h2><div class="garden">';

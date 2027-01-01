@@ -11,12 +11,14 @@ window.P = (function () {
   var SD = ['سبت', 'حد', 'اثن', 'ثلث', 'أرب', 'خم', 'جم'];
   var WD = ['صحة', 'بيت', 'عقل ونمو', 'لعب وراحة', 'حب', 'فلوس', 'عيلة وأصحاب', 'شغل'];
   /* mood: pale sand -> rose. never red, never a warning colour */
+  /* mood: five even steps of one warm sand->clay ramp, so the scale reads as a
+     scale next to the blue. never red, never a warning colour */
   var MOODS = [
-    { k: 'تعبان', c: '#d8c6b4' },
-    { k: 'مش تمام', c: '#e6cabc' },
-    { k: 'عادي', c: '#e0b6ab' },
-    { k: 'حلو', c: '#cd968f' },
-    { k: 'يوم جميل', c: '#b5727a' }
+    { k: 'تعبان', c: '#ece0d1' },
+    { k: 'مش تمام', c: '#ddc7ae' },
+    { k: 'عادي', c: '#c9a67f' },
+    { k: 'حلو', c: '#b0835a' },
+    { k: 'يوم جميل', c: '#8f5f38' }
   ];
   var ENERGIES = [{ k: 'هادي' }, { k: 'عادي' }, { k: 'نشيط' }];
   /* "أنا فين في ده": three states, one tap each. a description, never a score */

@@ -66,7 +66,7 @@
       h += '<a class="cell' + (lv === 'rest' ? ' rest' : '') + (k === tk ? ' now' : '') + '" data-moodcell="' + k + '" href="#/today/' + k + '">' +
         '<span>' + P.ar(i) + '</span><i style="background:' + dot + '"></i></a>';
     }
-    h += '</div></div>';
+    h += '</div><p class="calleg"><i></i>حلقة فاضية = يوم راحة، والنقطة لون مزاجك</p></div>';
 
     h += P.sec('mo-intent', 'نية الشهر', P.field('', 'months.' + ym + '.intent', m.intent, 'الشهر ده عايز إيه'), { closed: false });
 

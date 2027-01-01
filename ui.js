@@ -417,6 +417,7 @@
 
   P.fab = function (r) {
     var old = document.getElementById('fab'); if (old) old.remove();
+    document.body.classList.remove('hasfab');
     var t = P.qaTarget(r);
     if (!t) { P.qaClose(); return; }
     var b = document.createElement('button');
@@ -425,6 +426,7 @@
     b.innerHTML = PLUS;
     b.addEventListener('click', function () { P.haptic(6); P.qaOpen(t); });
     document.body.appendChild(b);
+    document.body.classList.add('hasfab');
   };
 
   P.qaClose = function () {

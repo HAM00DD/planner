@@ -26,7 +26,13 @@ window.P = (function () {
 
   /* ---------------- text ---------------- */
   P.ar = function (v) {
-    return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; })
+      .replace(/\./g, '٫');
+  };
+  /* ٢ / ٢٫٥ / ٣ - the half shows up in the number */
+  P.num = function (n) {
+    var v = Math.round((+n || 0) * 10) / 10;
+    return P.ar((v % 1 === 0 ? String(v) : String(v).replace('.', '٫')));
   };
   P.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -126,8 +132,15 @@ window.P = (function () {
       var d = s.days[x];
       if (!d || typeof d !== 'object') { delete s.days[x]; continue; }
       if (!Array.isArray(d.l)) d.l = [];
-      d.l.forEach(function (it) { if (it && it.t == null) it.t = ''; if (it && it.d == null) it.d = false; });
-      while (d.l.length < 3) d.l.push({ t: '', d: false });
+      d.l.forEach(function (it) {
+        if (!it) return;
+        if (it.t == null) it.t = '';
+        /* old entries were a checkbox: checked = done, unchecked = still there */
+        if (it.s == null) it.s = it.d ? 2 : 0;
+        it.d = it.s === 2;
+      });
+      while (d.l.length < 3) d.l.push({ t: '', d: false, s: 0 });
+    d.l.forEach(function (x) { if (x && x.s == null) x.s = x.d ? 2 : 0; if (x) x.d = x.s === 2; });
       if (!Array.isArray(d.h)) d.h = [];
       if (d.rest == null) d.rest = false;
       if (d.right == null) d.right = '';
@@ -237,12 +250,13 @@ window.P = (function () {
   P.day = function (k) {
     var D = P.state.days;
     if (!D[k]) {
-      D[k] = { l: [{ t: '', d: false }, { t: '', d: false }, { t: '', d: false }], h: [], rest: false, right: '', mo: 0, en: 0, wh: 0, note: '', extra: [] };
+      D[k] = { l: [{ t: '', d: false, s: 0 }, { t: '', d: false, s: 0 }, { t: '', d: false, s: 0 }], h: [], rest: false, right: '', mo: 0, en: 0, wh: 0, note: '', extra: [] };
       P.save();
     }
     var d = D[k];
     d.l = d.l || [];
-    while (d.l.length < 3) d.l.push({ t: '', d: false });
+    while (d.l.length < 3) d.l.push({ t: '', d: false, s: 0 });
+    d.l.forEach(function (x) { if (x && x.s == null) x.s = x.d ? 2 : 0; if (x) x.d = x.s === 2; });
     d.h = d.h || [];
     while (d.h.length < P.state.habits.length) d.h.push(false);
     if (d.rest == null) d.rest = false;
@@ -291,7 +305,7 @@ window.P = (function () {
     var p = String(ym).split('-'), y = +p[0], mo = +p[1] - 1;
     var days = new Date(y, mo + 1, 0).getDate();
     var lo = from || 1, hi = to || days;
-    var logged = 0, mood = 0, moodN = 0, ticks = 0, rest = 0;
+    var logged = 0, mood = 0, moodN = 0, ticks = 0, rest = 0, tPts = 0, tCnt = 0;
     for (var i = lo; i <= hi; i++) {
       var k = ym + '-' + P.pad(i), d = P.state.days[k];
       if (!d) continue;
@@ -299,23 +313,51 @@ window.P = (function () {
       if (d.rest) rest++;
       if (d.mo) { mood += +d.mo; moodN++; }
       (d.h || []).forEach(function (x) { if (x) ticks++; });
+      tPts += P.taskPts(d);
+      tCnt += P.taskCount(d);
     }
     var H = (P.state.habits || []).length || 1;
+    var slots = H * logged;
     return {
       days: days, from: lo, to: hi, logged: logged, rest: rest,
       mood: moodN ? mood / moodN : 0, moodN: moodN,
-      ticks: ticks, habit: logged ? Math.min(1, ticks / (H * logged)) : 0
+      ticks: ticks, habit: logged ? Math.min(1, ticks / (H * logged)) : 0,
+      tasks: tCnt, taskPts: tPts,
+      /* everything planned, halves at half */
+      done: (tCnt + slots) ? Math.min(1, (tPts + ticks) / (tCnt + slots)) : 0
     };
+  };
+
+  /* a full task is 1, a half task is 0.5, a habit is 1 */
+  P.pts = function (k) {
+    var d = P.state.days[k]; if (!d) return 0;
+    var s = 0;
+    (d.l || []).forEach(function (x) {
+      if (!x || !x.t || !String(x.t).trim()) return;
+      s += x.s === 2 ? 1 : x.s === 1 ? 0.5 : 0;
+    });
+    (d.h || []).forEach(function (x) { if (x) s++; });
+    return s;
+  };
+  P.taskPts = function (d) {
+    var s = 0;
+    (d.l || []).forEach(function (x) {
+      if (!x || !x.t || !String(x.t).trim()) return;
+      s += x.s === 2 ? 1 : x.s === 1 ? 0.5 : 0;
+    });
+    return s;
+  };
+  P.taskCount = function (d) {
+    var n = 0;
+    (d.l || []).forEach(function (x) { if (x && x.t && String(x.t).trim()) n++; });
+    return n;
   };
 
   /* how much of the day is marked */
   P.score = function (k) {
     var d = P.state.days[k]; if (!d) return 0;
     if (d.rest) return -1;
-    var s = 0;
-    (d.l || []).forEach(function (x) { if (x.d) s++; });
-    (d.h || []).forEach(function (x) { if (x) s++; });
-    return s;
+    return P.pts(k);
   };
   P.total = function (k) {
     var d = P.state.days[k]; if (!d) return 0;
@@ -338,7 +380,7 @@ window.P = (function () {
     var d = P.state.days[k]; if (!d) return false;
     if (d.rest) return true;
     var any = false;
-    (d.l || []).forEach(function (x) { if (x.d) any = true; });
+    (d.l || []).forEach(function (x) { if (x.d || (x.s === 1)) any = true; });
     (d.h || []).forEach(function (x) { if (x) any = true; });
     if (d.mo || d.en || d.wh) any = true;
     if (d.note && String(d.note).trim()) any = true;
@@ -387,7 +429,7 @@ window.P = (function () {
     } else {
       if (!item.t || !item.t.trim()) return false;
       var d = P.arr(dstList);
-      d.push({ t: item.t, d: !!item.d });
+      d.push({ t: item.t, d: !!item.d, s: item.s || 0 });
       if (!item.d) list[si] = { t: '', d: false }; else list.splice(si, 1);
     }
     P.save();

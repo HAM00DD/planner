@@ -31,7 +31,7 @@ body{
   margin:0;background:var(--cream);color:var(--ink);
   font:400 17px/1.55 var(--sans);
   -webkit-font-smoothing:antialiased;
-  padding-bottom:calc(66px + env(safe-area-inset-bottom));
+  padding-bottom:calc(80px + env(safe-area-inset-bottom));
   overscroll-behavior-y:contain;
   transition:background .2s,color .2s;
 }
@@ -431,8 +431,18 @@ li.ph{border:1px dashed var(--line2);border-radius:12px;margin:0;background:var(
   transition:background .16s,border-color .16s,color .16s}
 .wh.on{background:var(--pink2);border-color:var(--pink2);color:var(--rose-d)}
 .wh:active{transform:scale(.99)}
-.donebtn{width:100%;min-height:52px;border-radius:14px;background:var(--rose);color:#fffdf8;font-size:16px}
+.donebtn{display:block;width:100%;max-width:608px;margin:0 auto;min-height:52px;border-radius:14px;
+  background:var(--rose);color:#fffdf8;font-size:16px;box-shadow:0 6px 18px rgba(122,54,60,.22)}
 .donebtn:active{opacity:.92}
+.donebar{position:fixed;inset-inline:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:21;
+  padding:10px 16px 8px;background:linear-gradient(to top,var(--cream) 74%,transparent)}
+.donegap{height:84px}
+/* the entry screen is tight on purpose: everything above the finish bar at 360x780 */
+.screen.log .blk{padding:8px 0 4px}
+.screen.log .moodbar{padding-bottom:6px}
+.screen.log .sbody{padding:0 0 2px}
+.screen.log .fld.area{padding:2px 0 6px}
+.screen.log .fld.area textarea{min-height:70px}
 
 /* ---------------- the year map ---------------- */
 .ymap{padding:8px 0 2px}
@@ -446,13 +456,15 @@ li.ph{border:1px dashed var(--line2);border-radius:12px;margin:0;background:var(
 
 /* three numbers a month */
 .mtab{padding:2px 0 4px}
-.mrow2{display:flex;align-items:center;gap:6px;min-height:46px;border-bottom:1px solid var(--line);text-decoration:none}
+.mhrow{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid var(--line2)}
+.mhrow .mr-n,.mhrow .mr-v{font-size:11.5px;color:var(--ink3)}
+.mrow2{display:flex;align-items:center;gap:6px;min-height:42px;border-bottom:1px solid var(--line);text-decoration:none}
 .mrow2:last-child{border-bottom:0}
 .mrow2:active{background:var(--cream2)}
 .mr-n{flex:1;min-width:0;font:400 15.5px/1.2 var(--serif);color:var(--ink)}
-.mr-v{flex:0 0 60px;display:flex;flex-direction:column;align-items:flex-end}
-.mr-v b{font:400 15px/1.1 var(--serif);color:var(--rose)}
-.mr-v em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-top:2px}
+.mr-v{flex:0 0 62px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center}
+.mr-v b{font:400 15.5px/1.1 var(--serif);color:var(--rose)}
+.mhrow .mr-v{display:block;text-align:end}
 
 /* one trend */
 .spark{display:block;width:100%;height:62px;margin:4px 0 0;overflow:visible}

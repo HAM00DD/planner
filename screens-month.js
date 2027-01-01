@@ -200,17 +200,19 @@
     h += '<p class="fine">كل مربع يوم. لونه من مزاجك، ولو مفيش مزاج بيغمق على قد اللي عملته. المربع اللي حواليه خط هو النهاردة.</p></section>';
 
     /* 2 · three numbers a month */
-    h += '<section class="blk"><h2>الشهور</h2><div class="mtab">';
+    h += '<section class="blk"><h2>الشهور</h2><div class="mtab">' +
+      '<div class="mhrow"><span class="mr-n">الشهر</span><span class="mr-v">يوم</span>' +
+      '<span class="mr-v">مزاج</span><span class="mr-v">عادات</span></div>';
     months.forEach(function (m) {
       var st = m.st;
       h += '<a class="mrow2" href="#/month/' + m.ym + '">' +
         '<span class="mr-n">' + m.name + '</span>' +
-        '<span class="mr-v"><b>' + P.ar(st.logged) + '</b><em>يوم</em></span>' +
-        '<span class="mr-v"><b>' + (st.moodN ? P.ar(st.mood.toFixed(1)) : '·') + '</b><em>مزاج</em></span>' +
-        '<span class="mr-v"><b>' + (st.logged ? P.ar(Math.round(st.habit * 100)) + '%' : '·') + '</b><em>عادات</em></span>' +
+        '<span class="mr-v"><b>' + P.ar(st.logged) + '</b></span>' +
+        '<span class="mr-v"><b>' + (st.moodN ? P.ar(st.mood.toFixed(1)) : '·') + '</b></span>' +
+        '<span class="mr-v"><b>' + (st.logged ? P.ar(Math.round(st.habit * 100)) + '%' : '·') + '</b></span>' +
         '</a>';
     });
-    h += '</div><p class="fine">يوم = الأيام اللي سجلت فيها. مزاج = متوسط من ٥. عادات = نسبة العادات اللي عملتها في الأيام اللي سجلتها.</p></section>';
+    h += '</div><p class="fine">مزاج = متوسط من ٥. عادات = نسبة العادات اللي عملتها في الأيام اللي سجلتها.</p></section>';
 
     /* 3 · one trend, nothing else */
     h += '<section class="blk"><h2>المزاج شهر بشهر</h2>' + spark(months) +

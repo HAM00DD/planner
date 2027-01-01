@@ -136,7 +136,7 @@
     var isT = key === P.todayKey();
     var day = P.day(key);
 
-    var h = '<div class="screen">';
+    var h = '<div class="screen log">';
     h += P.head({
       kicker: isT ? 'النهاردة' : P.dayLabel(key),
       title: 'اليوم في دقيقة',
@@ -153,12 +153,12 @@
 
     h += P.sec('log-note', 'سطر عن اليوم',
       '<label class="fld area"><span></span>' +
-      '<textarea data-in="days.' + key + '.note" rows="2" placeholder="سطر واحد، ولو كلمة">' + P.esc(day.note || '') + '</textarea></label>' +
-      '<p class="fine">ده اللي هيفضل معاك من اليوم ده بعد سنين.</p>', { closed: false });
+      '<textarea data-in="days.' + key + '.note" rows="2" placeholder="سطر واحد، ولو كلمة">' + P.esc(day.note || '') + '</textarea></label>', { closed: false });
 
-    h += '<section class="blk io"><button type="button" class="donebtn" data-act="go" data-href="#/today/' + key + '">خلصت</button></section>';
-
+    /* the finish button rides above the tab bar, so it is always in reach */
+    h += '<div class="donegap"></div>';
     h += '</div>';
+    h += '<div class="donebar"><button type="button" class="donebtn" data-act="go" data-href="#/today/' + key + '">خلصت</button></div>';
     return h;
   };
 

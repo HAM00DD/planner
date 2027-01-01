@@ -121,7 +121,7 @@
     months.forEach(function (m) {
       h += '<div class="ymrow"><span class="ymname">' + m.name + '</span><div class="ymcells">';
       for (var di = 1; di <= 31; di++) {
-        if (di > m.st.days) { h += '<i class="ymc pad"></i>'; continue; }
+        if (di < m.st.from || di > m.st.to) { h += '<i class="ymc pad"></i>'; continue; }
         var kk = m.ym + '-' + P.pad(di);
         var d = P.state.days[kk];
         var cls = 'ymc', st = '';
@@ -184,7 +184,7 @@
     var tk = P.todayKey();
     var totalLogged = 0;
     months.forEach(function (m) {
-      m.st = P.monthStats(m.ym);
+      m.st = P.monthStats(m.ym, m.from, m.to);
       totalLogged += m.st.logged;
     });
 

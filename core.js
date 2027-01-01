@@ -268,23 +268,31 @@ window.P = (function () {
   P.monthPeek = function (ym) { return P.state.months[ym] || null; };
 
   /* ---------------- the year in numbers ---------------- */
-  /* the twelve months of his year: the same window the 52-week chart starts in */
+  /* every month the 52-week year touches, with the days of each month that are inside it */
   P.yearMonths = function () {
-    var s = P.weekStart(1);
-    var y = s.getFullYear(), m = s.getMonth(), out = [];
-    for (var i = 0; i < 12; i++) {
+    var a = P.weekStart(1);          /* first day of week 1 */
+    var b = P.addDays(a, 363);       /* last day of week 52: 52 x 7 days, so 364 days in all */
+    var y = a.getFullYear(), m = a.getMonth(), out = [];
+    for (var i = 0; i < 24; i++) {
       var d = new Date(y, m + i, 1);
-      out.push({ ym: P.ym(d), name: AM[d.getMonth()], year: d.getFullYear() });
+      if (d.getFullYear() > b.getFullYear() ||
+        (d.getFullYear() === b.getFullYear() && d.getMonth() > b.getMonth())) break;
+      var dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      var from = (d.getFullYear() === a.getFullYear() && d.getMonth() === a.getMonth()) ? a.getDate() : 1;
+      var to = (d.getFullYear() === b.getFullYear() && d.getMonth() === b.getMonth()) ? b.getDate() : dim;
+      out.push({ ym: P.ym(d), name: AM[d.getMonth()], year: d.getFullYear(), days: dim, from: from, to: to });
     }
     return out;
   };
 
-  /* days logged, average mood, how much of the habits got done */
-  P.monthStats = function (ym) {
+  /* days logged, average mood, how much of the habits got done.
+     from/to limit the count to the days of the month that are inside his year */
+  P.monthStats = function (ym, from, to) {
     var p = String(ym).split('-'), y = +p[0], mo = +p[1] - 1;
     var days = new Date(y, mo + 1, 0).getDate();
+    var lo = from || 1, hi = to || days;
     var logged = 0, mood = 0, moodN = 0, ticks = 0, rest = 0;
-    for (var i = 1; i <= days; i++) {
+    for (var i = lo; i <= hi; i++) {
       var k = ym + '-' + P.pad(i), d = P.state.days[k];
       if (!d) continue;
       if (P.touched(k)) logged++;
@@ -294,7 +302,7 @@ window.P = (function () {
     }
     var H = (P.state.habits || []).length || 1;
     return {
-      days: days, logged: logged, rest: rest,
+      days: days, from: lo, to: hi, logged: logged, rest: rest,
       mood: moodN ? mood / moodN : 0, moodN: moodN,
       ticks: ticks, habit: logged ? Math.min(1, ticks / (H * logged)) : 0
     };

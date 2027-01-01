@@ -50,7 +50,7 @@
       '<div class="mstat"><b data-count="' + stats.used + '">' + P.ar(stats.used) + '</b><span>يوم فيهم حاجة</span></div>' +
       '<div class="mstat"><b data-count="' + wins + '">' + P.ar(wins) + '</b><span>مكسب</span></div>' +
       '<div class="mstat"><b>' + (ms.moodN ? P.ar(ms.mood.toFixed(1)) : '—') + '</b><span>متوسط المزاج من ٥</span></div>' +
-      '<div class="mstat"><b>' + (ms.logged ? P.ar(Math.round(ms.habit * 100)) + '%' : '—') + '</b><span>العادات</span></div>' +
+      '<div class="mstat"><b>' + (ms.logged ? P.ar(Math.round(ms.done * 100)) + '%' : '—') + '</b><span>الإنجاز</span></div>' +
       '<div class="mstat wide"><b>' + P.esc((m.done || '').slice(0, 34) || '—') + '</b><span>حاجة الشهر</span></div>' +
       '</div>';
 
@@ -62,7 +62,7 @@
     for (i = 1; i <= days; i++) {
       k = ym + '-' + P.pad(i);
       var lv = P.level(k), mood = P.moodOf(k);
-      var dot = mood ? P.MOODS[mood - 1].c : (lv === 'rest' ? 'transparent' : (lv === 3 ? '#b5727a' : lv === 2 ? '#c9938f' : lv === 1 ? '#e2bdb6' : 'transparent'));
+      var dot = mood ? P.MOODS[mood - 1].c : (lv === 'rest' ? 'transparent' : (lv === 3 ? '#2f5bff' : lv === 2 ? '#6f8fff' : lv === 1 ? '#9db3ff' : 'transparent'));
       h += '<a class="cell' + (lv === 'rest' ? ' rest' : '') + (k === tk ? ' now' : '') + '" data-moodcell="' + k + '" href="#/today/' + k + '">' +
         '<span>' + P.ar(i) + '</span><i style="background:' + dot + '"></i></a>';
     }
@@ -113,7 +113,7 @@
     if (!d) return '';
     if (d.mo) return P.MOODS[+d.mo - 1].c;
     var lv = P.level(k);
-    return lv === 3 ? '#cd968f' : lv === 2 ? '#e0b6ab' : '#efd3cc';
+    return lv === 3 ? '#6f8fff' : lv === 2 ? '#9db3ff' : '#c9d5ff';
   }
 
   function yearMap(months, tk) {
@@ -202,17 +202,17 @@
     /* 2 · three numbers a month */
     h += '<section class="blk"><h2>الشهور</h2><div class="mtab">' +
       '<div class="mhrow"><span class="mr-n">الشهر</span><span class="mr-v">يوم</span>' +
-      '<span class="mr-v">مزاج</span><span class="mr-v">عادات</span></div>';
+      '<span class="mr-v">مزاج</span><span class="mr-v">إنجاز</span></div>';
     months.forEach(function (m) {
       var st = m.st;
       h += '<a class="mrow2" href="#/month/' + m.ym + '">' +
         '<span class="mr-n">' + m.name + '</span>' +
         '<span class="mr-v"><b>' + P.ar(st.logged) + '</b></span>' +
         '<span class="mr-v"><b>' + (st.moodN ? P.ar(st.mood.toFixed(1)) : '·') + '</b></span>' +
-        '<span class="mr-v"><b>' + (st.logged ? P.ar(Math.round(st.habit * 100)) + '%' : '·') + '</b></span>' +
+        '<span class="mr-v"><b>' + (st.logged ? P.ar(Math.round(st.done * 100)) + '%' : '·') + '</b></span>' +
         '</a>';
     });
-    h += '</div><p class="fine">مزاج = متوسط من ٥. عادات = نسبة العادات اللي عملتها في الأيام اللي سجلتها.</p></section>';
+    h += '</div><p class="fine">مزاج = متوسط من ٥. إنجاز = المهام والعادات اللي عملتها على كل اللي كان مخطط، والمهمة النص بنص.</p></section>';
 
     /* 3 · one trend, nothing else */
     h += '<section class="blk"><h2>المزاج شهر بشهر</h2>' + spark(months) +

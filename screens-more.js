@@ -399,7 +399,7 @@
 
     h += P.sec('st-look', 'الشكل',
       '<div class="themes">' +
-      [['cream', 'نهار', '#faf5ec'], ['warm', 'دافئ', '#f6ecdf'], ['night', 'مسائي', '#241f1d']].map(function (t) {
+      [['cream', 'نهار', '#ffffff'], ['warm', 'دافئ', '#fbf8f3'], ['night', 'مسائي', '#161a20']].map(function (t) {
         return '<button type="button" class="theme' + (st.theme === t[0] ? ' on' : '') + '" data-act="theme" data-name="' + t[0] + '">' +
           '<i style="background:' + t[2] + '"></i><span>' + t[1] + '</span></button>';
       }).join('') + '</div>' +
@@ -416,7 +416,7 @@
       '<button type="button" class="io-btn danger" data-act="twice" data-fn="reset">امسح كل حاجة</button>', { closed: true });
 
     h += P.sec('st-about', 'عن التطبيق',
-      '<p class="lead">مفكرتي · النسخة ٣ · شغالة أوفلاين وكل حاجة على جهازك.</p>' +
+      '<p class="lead">مفكرتي · النسخة ٤ · شغالة أوفلاين وكل حاجة على جهازك.</p>' +
       '<p class="fine">مساحة البيانات: ' + P.ar(Math.round((JSON.stringify(P.state).length / 1024) * 10) / 10) + ' كيلوبايت</p>', { closed: true });
     return h;
   }

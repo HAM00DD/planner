@@ -2,11 +2,12 @@
 (function (P) {
   'use strict';
 
+  /* a full task is 1, a half task is 0.5, a habit is 1 */
   function dayStats(k) {
-    var d = P.day(k), done = 0, total = 0;
-    (d.l || []).forEach(function (x) { if (x.t && x.t.trim()) total++; if (x.d) done++; });
-    (d.h || []).forEach(function (x) { total++; if (x) done++; });
-    return { done: done, total: total };
+    var d = P.day(k), total = 0;
+    (d.l || []).forEach(function (x) { if (x.t && x.t.trim()) total++; });
+    (d.h || []).forEach(function (x) { total++; });
+    return { done: P.pts(k), total: total };
   }
   P.dayStats = dayStats;
 
@@ -100,9 +101,10 @@
       items += P.line({ path: 'days.' + key + '.l.' + i, ph: i === 0 ? 'أول حاجة' : (i === 1 ? 'تاني حاجة' : 'تالت حاجة'), list: 'days.' + key + '.l', i: i });
     });
     h += '<section class="blk main">' +
-      '<div class="mhead"><h2>حاجات النهاردة</h2><span class="mcount"><b data-count="' + st.done + '">' + P.ar(st.done) + '</b><span class="mtot"> من ' + P.ar(st.total) + '</span></span></div>' +
+      '<div class="mhead"><h2>حاجات النهاردة</h2><span class="mcount"><b>' + P.num(st.done) + '</b><span class="mtot"> من ' + P.ar(st.total) + '</span></span></div>' +
       '<ul class="lines grow" data-dd="days.' + key + '.l">' + items + '</ul>' +
       '<button type="button" class="addbtn" data-act="addto" data-path="days.' + key + '.l" data-ph="حاجة كمان"><i>' + P.icon.plus + '</i>حاجة كمان</button>' +
+      '<p class="fine">دوس على الدايرة: خلصت تمام، وبعدها نص، وبعدها لسه - ولو لسه بتسألك تنقلها فين.</p>' +
       '</section>';
 
     /* habits */
@@ -207,7 +209,7 @@
         '<span class="dname">' + P.SD[i] + ' <b>' + P.ar(P.parse(k).getDate()) + '</b></span>' +
         '<span class="ddots">' +
         (day.mo ? '<i class="md" style="background:' + P.MOODS[day.mo - 1].c + '"></i>' : '') +
-        (st.done || isToday ? '<i class="pd' + (st.done ? ' on' : '') + '">' + P.ar(st.done) + '</i>' : '') +
+        (st.done || isToday ? '<i class="pd' + (st.done ? ' on' : '') + '">' + P.num(st.done) + '</i>' : '') +
         '</span>' +
         '<i class="chev"></i></button>' +
         '<div class="dbody"' + (open ? '' : ' hidden') + '>' +

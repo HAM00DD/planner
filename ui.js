@@ -32,6 +32,7 @@
 
   /* ---------------- numbers that move ---------------- */
   function animNum(el, to, suffix) {
+    if (to % 1) { el.setAttribute('data-v', to); el.textContent = P.num(to) + (suffix || ''); return; }
     var from = parseFloat(el.getAttribute('data-v') || '0') || 0;
     if (from === to) { el.textContent = P.ar(to) + (suffix || ''); return; }
     el.setAttribute('data-v', to);
@@ -62,7 +63,7 @@
     return '<svg class="ring" viewBox="0 0 36 36" aria-hidden="true">' +
       '<circle class="rbg" cx="18" cy="18" r="15.5"/>' +
       '<circle class="rfg" cx="18" cy="18" r="15.5" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/>' +
-      '</svg><b class="ringn" data-count="' + done + '">' + P.ar(done) + '</b>';
+      '</svg><b class="ringn">' + P.num(done) + '</b>';
   };
 
   /* ---------------- the one tap into the daily entry ---------------- */
@@ -116,6 +117,14 @@
       '<i>' + CHECK + '</i></button>';
   };
 
+  /* a task has three states: لسه / خلصت نص / خلصت تمام */
+  P.STATE = ['لسه', 'خلصت نص', 'خلصت تمام'];
+  P.mark = function (path, it) {
+    var s = (it && it.s) || 0;
+    return '<button type="button" class="tk st' + s + (s ? ' on' : '') + '" data-st="' + path + '"' +
+      ' aria-label="' + P.STATE[s] + '" aria-pressed="' + (s > 0) + '"><i>' + (s === 2 ? CHECK : '') + '</i></button>';
+  };
+
   /* text that turns into an input when you tap it */
   P.tx = function (path, val, ph, cls) {
     val = val == null ? '' : String(val);
@@ -127,12 +136,12 @@
   /* one line: circle + text you edit in place.
      o = {path, ph, grip, list, i, kind, cls} */
   P.line = function (o) {
-    var it = P.getPath(o.path) || { t: '', d: false };
+    var it = P.getPath(o.path) || { t: '', d: false, s: 0 };
     var grip = o.grip ? '<button type="button" class="grip" data-grip="' + o.path + '" aria-label="حرّك">' + GRIP + '</button>' : '';
-    return '<li class="ln' + (it.d ? ' done' : '') + (o.cls ? ' ' + o.cls : '') + '"' +
+    return '<li class="ln' + (it.s === 2 ? ' done' : it.s === 1 ? ' half' : '') + (o.cls ? ' ' + o.cls : '') + '"' +
       ' data-lp="' + o.path + '" data-kind="' + (o.kind || 'day') + '"' +
       (o.list ? ' data-list="' + o.list + '" data-i="' + o.i + '"' : '') + '>' +
-      grip + P.tick(o.path + '.d', !!it.d) + P.tx(o.path + '.t', it.t, o.ph) +
+      grip + P.mark(o.path, it) + P.tx(o.path + '.t', it.t, o.ph) +
       '</li>';
   };
 
@@ -306,6 +315,14 @@
 
     if (kind === 'day' || kind === 'plain') {
       items.push({
+        t: 'أجّلها لبكرة', sub: 'تنقل لبكرة وتفضل زي ما هي',
+        fn: function () {
+          var it0 = P.getPath(path);
+          if (!it0 || !it0.t || !String(it0.t).trim()) { P.toast('مفيش حاجة تتنقل'); return; }
+          P.moveToDay(path, P.ymd(P.addDays(new Date(), 1)));
+        }
+      });
+      items.push({
         t: 'أنقلها ليوم تاني', sub: 'هتظهر في اليوم اللي تختاره',
         fn: function () { P.dayPicker(path, list, i, kind); }
       });
@@ -372,7 +389,7 @@
     var it = P.getPath(src);
     if (!it || !it.t || !it.t.trim()) return;
     var day = P.day(key);
-    day.l.push({ t: it.t, d: !!it.d });
+    day.l.push({ t: it.t, d: it.s === 2, s: it.s || 0 });
     P.clearItem(src);
     P.save();
     P.render();
@@ -461,9 +478,10 @@
     var r = P.route();
     if (r.s !== 'today') return;
     var k = r.a || P.todayKey();
-    var d = P.day(k), done = 0, total = 0;
-    d.l.forEach(function (x) { if (x.t && x.t.trim()) total++; if (x.d) done++; });
-    d.h.forEach(function (x) { total++; if (x) done++; });
+    var d = P.day(k), total = 0;
+    d.l.forEach(function (x) { if (x.t && x.t.trim()) total++; });
+    d.h.forEach(function (x) { total++; });
+    var done = P.pts(k);
     var fg = document.querySelector('.ring .rfg');
     if (fg) {
       var C = 2 * Math.PI * 15.5;
@@ -578,6 +596,44 @@
     } else if (a === 'reset2') { P.askReset(2); }
     else if (a === 'doreset') { P.doReset(); }
   });
+
+  /* the mark: لسه -> تمام -> نص -> لسه. landing on لسه asks where it goes */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-st]') : null;
+    if (!el) return;
+    var path = el.getAttribute('data-st');
+    var it = P.getPath(path);
+    if (!it) return;
+    var cur = it.s || 0;
+    var next = cur === 0 ? 2 : cur === 2 ? 1 : 0;
+    it.s = next;
+    it.d = next === 2;
+    P.save();
+    P.haptic(next === 2 ? 12 : 8);
+    var row = el.closest('.ln');
+    if (row) { row.classList.toggle('done', next === 2); row.classList.toggle('half', next === 1); }
+    el.className = 'tk st' + next + (next ? ' on' : '');
+    el.setAttribute('aria-pressed', next > 0 ? 'true' : 'false');
+    el.setAttribute('aria-label', P.STATE[next]);
+    var ic = el.querySelector('i');
+    if (ic) ic.innerHTML = next === 2 ? CHECK : '';
+    if (P.updateToday) P.updateToday();
+    if (next === 0) P.rescheduleSheet(path);
+  });
+
+  /* still not done: move it, do not let it rot on today */
+  P.rescheduleSheet = function (path) {
+    var it = P.getPath(path);
+    if (!it || !it.t || !String(it.t).trim()) return;
+    P.sheet({
+      title: 'مش خلصت. أنقلها فين؟',
+      items: [
+        { t: 'بكرة', sub: 'تنقل لبكرة وتفضل زي ما هي', fn: function () { P.moveToDay(path, P.ymd(P.addDays(new Date(), 1))); } },
+        { t: 'يوم تاني', sub: 'اختار اليوم بنفسك', fn: function () { P.dayPicker(path, null, null, 'day'); } },
+        { t: 'سيبها النهاردة', sub: 'تفضل هنا، لسه', fn: function () {} }
+      ]
+    });
+  };
 
   /* toggles */
   document.addEventListener('click', function (e) {

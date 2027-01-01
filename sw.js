@@ -1,6 +1,8 @@
-var CACHE = 'planner-v6';
-var FILES = ['./', './index.html', './styles.css', './fix.css', './core.js', './ui.js',
-  './screens-day.js', './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg'];
+var CACHE = 'planner-v7';
+var FILES = ['./', './index.html', './styles.css', './core.js', './ui.js',
+  './screens-day.js', './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg',
+  './fonts/IBMPlexSansArabic-Regular.ttf', './fonts/IBMPlexSansArabic-Medium.ttf',
+  './fonts/IBMPlexSansArabic-SemiBold.ttf'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

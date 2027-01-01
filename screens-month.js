@@ -35,6 +35,7 @@
     var prev = P.ym(new Date(y, mo - 1, 1)), nxt = P.ym(new Date(y, mo + 1, 1));
     var tk = P.todayKey();
     var stats = daysUsed(ym), wins = winsIn(ym), i, k;
+    var ms = P.monthStats(ym);
 
     var h = '<div class="screen" data-swipe data-prev="#/month/' + prev + '" data-next="#/month/' + nxt + '">';
     h += '<header class="hd"><div class="hmain"><div class="htext">' +
@@ -48,6 +49,8 @@
     h += '<div class="mcard">' +
       '<div class="mstat"><b data-count="' + stats.used + '">' + P.ar(stats.used) + '</b><span>يوم فيهم حاجة</span></div>' +
       '<div class="mstat"><b data-count="' + wins + '">' + P.ar(wins) + '</b><span>مكسب</span></div>' +
+      '<div class="mstat"><b>' + (ms.moodN ? P.ar(ms.mood.toFixed(1)) : '—') + '</b><span>متوسط المزاج من ٥</span></div>' +
+      '<div class="mstat"><b>' + (ms.logged ? P.ar(Math.round(ms.habit * 100)) + '%' : '—') + '</b><span>العادات</span></div>' +
       '<div class="mstat wide"><b>' + P.esc((m.done || '').slice(0, 34) || '—') + '</b><span>حاجة الشهر</span></div>' +
       '</div>';
 
@@ -104,7 +107,62 @@
     return h;
   };
 
-  /* ---------------- year ---------------- */
+  /* ---------------- the year: one map, three numbers a month ---------------- */
+  function dayColor(k) {
+    var d = P.state.days[k];
+    if (!d) return '';
+    if (d.mo) return P.MOODS[+d.mo - 1].c;
+    var lv = P.level(k);
+    return lv === 3 ? '#cd968f' : lv === 2 ? '#e0b6ab' : '#efd3cc';
+  }
+
+  function yearMap(months, tk) {
+    var h = '<div class="ymap">';
+    months.forEach(function (m) {
+      h += '<div class="ymrow"><span class="ymname">' + m.name + '</span><div class="ymcells">';
+      for (var di = 1; di <= 31; di++) {
+        if (di > m.st.days) { h += '<i class="ymc pad"></i>'; continue; }
+        var kk = m.ym + '-' + P.pad(di);
+        var d = P.state.days[kk];
+        var cls = 'ymc', st = '';
+        if (d && d.rest && !P.touched(kk)) cls += ' rest';
+        else if (d && P.touched(kk)) {
+          cls += ' on';
+          st = ' style="background:' + dayColor(kk) + '"';
+        }
+        if (kk === tk) cls += ' now';
+        h += '<i class="' + cls + '"' + st + '></i>';
+      }
+      h += '</div></div>';
+    });
+    return h + '</div>';
+  }
+
+  function spark(months) {
+    var W = 328, H = 62, PAD = 8;
+    var pts = [], i;
+    for (i = 0; i < months.length; i++) {
+      var st = months[i].st;
+      if (!st.moodN) { pts.push(null); continue; }
+      var x = W - PAD - (i * (W - PAD * 2) / 11);
+      var y = PAD + (5 - st.mood) / 4 * (H - PAD * 2);
+      pts.push([x, y]);
+    }
+    var s = '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-label="متوسط المزاج كل شهر">';
+    s += '<line class="spl" x1="' + PAD + '" y1="' + (H - PAD) + '" x2="' + (W - PAD) + '" y2="' + (H - PAD) + '"/>';
+    for (i = 1; i < pts.length; i++) {
+      if (!pts[i] || !pts[i - 1]) continue;
+      s += '<line class="spl2" x1="' + pts[i - 1][0].toFixed(1) + '" y1="' + pts[i - 1][1].toFixed(1) +
+        '" x2="' + pts[i][0].toFixed(1) + '" y2="' + pts[i][1].toFixed(1) + '"/>';
+    }
+    pts.forEach(function (p) {
+      if (p) s += '<circle class="spd" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.1"/>';
+    });
+    s += '</svg>';
+    s += '<div class="spaxis"><span>' + months[0].name + '</span><span>' + months[months.length - 1].name + '</span></div>';
+    return s;
+  }
+
   P.screens.year = function () {
     var start = P.weekStart(1);
     var curWeek = P.weekNo(P.todayKey());
@@ -122,10 +180,41 @@
       cur.weeks.push({ n: n, done: done });
     }
 
+    var months = P.yearMonths();
+    var tk = P.todayKey();
+    var totalLogged = 0;
+    months.forEach(function (m) {
+      m.st = P.monthStats(m.ym);
+      totalLogged += m.st.logged;
+    });
+
     var h = '<header class="hd"><div class="hmain"><div class="htext">' +
       '<p class="k">السنة</p><h1>الحكاية من أولها</h1>' +
       '<p class="hsub">' + P.ar(52) + ' أسبوع من ' + P.ar(start.getDate()) + ' ' + P.AM[start.getMonth()] + '</p>' +
       '</div></div></header>';
+
+    /* 1 · the map: every day is one small cell */
+    h += '<section class="blk"><div class="mhead"><h2>خريطة السنة</h2>' +
+      '<span class="mcount"><b data-count="' + totalLogged + '">' + P.ar(totalLogged) + '</b> يوم مسجل</span></div>';
+    h += yearMap(months, tk);
+    h += '<p class="fine">كل مربع يوم. لونه من مزاجك، ولو مفيش مزاج بيغمق على قد اللي عملته. المربع اللي حواليه خط هو النهاردة.</p></section>';
+
+    /* 2 · three numbers a month */
+    h += '<section class="blk"><h2>الشهور</h2><div class="mtab">';
+    months.forEach(function (m) {
+      var st = m.st;
+      h += '<a class="mrow2" href="#/month/' + m.ym + '">' +
+        '<span class="mr-n">' + m.name + '</span>' +
+        '<span class="mr-v"><b>' + P.ar(st.logged) + '</b><em>يوم</em></span>' +
+        '<span class="mr-v"><b>' + (st.moodN ? P.ar(st.mood.toFixed(1)) : '·') + '</b><em>مزاج</em></span>' +
+        '<span class="mr-v"><b>' + (st.logged ? P.ar(Math.round(st.habit * 100)) + '%' : '·') + '</b><em>عادات</em></span>' +
+        '</a>';
+    });
+    h += '</div><p class="fine">يوم = الأيام اللي سجلت فيها. مزاج = متوسط من ٥. عادات = نسبة العادات اللي عملتها في الأيام اللي سجلتها.</p></section>';
+
+    /* 3 · one trend, nothing else */
+    h += '<section class="blk"><h2>المزاج شهر بشهر</h2>' + spark(months) +
+      '<p class="fine">متوسط كل شهر على مقياس ٥. الشهور اللي مفيش فيها مزاج مش بتتحسب.</p></section>';
 
     /* the honest chart: one small block per month, twelve labels that fit */
     var totalUsed = 0;

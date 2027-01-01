@@ -1,4 +1,4 @@
-/* screens: today, week */
+/* screens: today, the daily entry, week */
 (function (P) {
   'use strict';
 
@@ -29,6 +29,35 @@
     h += '</div></div></div>';
     return h;
   }
+  P.moodRow = moodRow;
+
+  /* "أنا فين في ده": three states, one tap, tap again to clear */
+  function whereRow(k) {
+    var day = P.day(k);
+    var h = '<div class="whgrid">';
+    P.WHERES.forEach(function (w, i) {
+      var v = i + 1;
+      h += '<button type="button" class="wh' + (day.wh === v ? ' on' : '') + '" data-act="wh" data-k="' + k + '" data-v="' + v +
+        '" aria-pressed="' + (day.wh === v) + '"><span>' + P.esc(w.k) + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  P.whereRow = whereRow;
+
+  /* the habits he set, one tap each, plus a rest day */
+  function habitPills(k) {
+    var day = P.day(k);
+    var hb = '<div class="habits">';
+    P.state.habits.forEach(function (x, i) {
+      var on = !!day.h[i];
+      hb += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-tg="days.' + k + '.h.' + i + '" aria-pressed="' + on + '">' +
+        '<i class="pd"></i><span>' + P.esc(x.t || 'عادة') + '</span></button>';
+    });
+    hb += '<button type="button" class="pill rest' + (day.rest ? ' on' : '') + '" data-tg="days.' + k + '.rest">راحة</button>';
+    hb += '</div>';
+    return hb;
+  }
+  P.habitPills = habitPills;
 
   /* ---------------- today ---------------- */
   P.screens.today = function (r) {
@@ -60,6 +89,9 @@
       h += '<button type="button" class="carry" data-act="carry"><span>' + P.ar(left) + ' من امبارح لسه</span><em>انقلهم</em></button>';
     }
 
+    /* one tap into the daily entry */
+    h += P.logCard(key);
+
     h += moodRow(key);
 
     /* today */
@@ -74,15 +106,7 @@
       '</section>';
 
     /* habits */
-    var hb = '<div class="habits">';
-    P.state.habits.forEach(function (x, i) {
-      var on = !!day.h[i];
-      hb += '<button type="button" class="pill' + (on ? ' on' : '') + '" data-tg="days.' + key + '.h.' + i + '" aria-pressed="' + on + '">' +
-        '<i class="pd"></i><span>' + P.esc(x.t || 'عادة') + '</span></button>';
-    });
-    hb += '<button type="button" class="pill rest' + (day.rest ? ' on' : '') + '" data-tg="days.' + key + '.rest">راحة</button>';
-    hb += '</div>';
-    h += P.sec('today-habits', 'العادات', hb, { closed: false });
+    h += P.sec('today-habits', 'العادات', habitPills(key), { closed: false });
 
     /* something good */
     h += '<section class="blk">' +
@@ -103,6 +127,38 @@
     P._after = function () {
       P.countUp(document);
     };
+    return h;
+  };
+
+  /* ---------------- the daily entry: under a minute ---------------- */
+  P.screens.log = function (r) {
+    var key = r.a || P.todayKey();
+    var isT = key === P.todayKey();
+    var day = P.day(key);
+
+    var h = '<div class="screen">';
+    h += P.head({
+      kicker: isT ? 'النهاردة' : P.dayLabel(key),
+      title: 'اليوم في دقيقة',
+      sub: 'كل حاجة اختيارية. اللي تعمله بس هو اللي هيتسجل.',
+      back: true
+    });
+
+    h += '<section class="blk">' + moodRow(key) + '</section>';
+
+    h += P.sec('log-where', 'أنا فين في ده',
+      whereRow(key) + '<p class="fine">دي مش درجة. دي وصف ليومك.</p>', { closed: false });
+
+    h += P.sec('log-habits', 'العادات', habitPills(key), { closed: false });
+
+    h += P.sec('log-note', 'سطر عن اليوم',
+      '<label class="fld area"><span></span>' +
+      '<textarea data-in="days.' + key + '.note" rows="2" placeholder="سطر واحد، ولو كلمة">' + P.esc(day.note || '') + '</textarea></label>' +
+      '<p class="fine">ده اللي هيفضل معاك من اليوم ده بعد سنين.</p>', { closed: false });
+
+    h += '<section class="blk io"><button type="button" class="donebtn" data-act="go" data-href="#/today/' + key + '">خلصت</button></section>';
+
+    h += '</div>';
     return h;
   };
 
@@ -143,7 +199,7 @@
       var k = P.ymd(P.addDays(ws, i));
       var day = P.day(k);
       var st = dayStats(k);
-      var any = day.l.some(function (x) { return x.t && x.t.trim(); }) || day.mo || day.en;
+      var any = day.l.some(function (x) { return x.t && x.t.trim(); }) || day.mo || day.en || day.wh || (day.note || '').trim();
       var isToday = k === tk;
       var open = isToday || any;
       daysHtml += '<div class="daycard' + (isToday ? ' now' : '') + (open ? '' : ' closed') + '" data-dd="days.' + k + '.l" data-moodcell="' + k + '">' +
@@ -159,6 +215,7 @@
         day.l.map(function (it, j) {
           return P.line({ path: 'days.' + k + '.l.' + j, ph: 'حاجة', grip: true, list: 'days.' + k + '.l', i: j, cls: 'sm' });
         }).join('') + '</ul>' +
+        '<a class="dlink" href="#/log/' + k + '">سجّل اليوم</a>' +
         '<a class="dlink" href="#/today/' + k + '">افتح اليوم</a>' +
         '</div></div>';
     }

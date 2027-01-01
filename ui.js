@@ -6,8 +6,9 @@
   var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h.01M9 12h.01M9 17h.01M15 7h.01M15 12h.01M15 17h.01"/></svg>';
+  var PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h4L19 9a2.2 2.2 0 0 0-3.1-3.1L5.5 16.4l-1 3.1Z"/><path d="M13.6 6.9l3.5 3.5"/></svg>';
 
-  P.icon = { check: CHECK, plus: PLUS, back: BACK, grip: GRIP };
+  P.icon = { check: CHECK, plus: PLUS, back: BACK, grip: GRIP, pen: PEN };
 
   /* ---------------- feel ---------------- */
   P.haptic = function (ms) {
@@ -62,6 +63,26 @@
       '<circle class="rbg" cx="18" cy="18" r="15.5"/>' +
       '<circle class="rfg" cx="18" cy="18" r="15.5" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/>' +
       '</svg><b class="ringn" data-count="' + done + '">' + P.ar(done) + '</b>';
+  };
+
+  /* ---------------- the one tap into the daily entry ---------------- */
+  P.logCard = function (k) {
+    var d = P.day(k);
+    var habits = (d.h || []).filter(Boolean).length;
+    var note = (d.note || '').trim();
+    var n = (d.mo ? 1 : 0) + (d.en ? 1 : 0) + (d.wh ? 1 : 0) + (habits ? 1 : 0) + (note ? 1 : 0);
+    var parts = [];
+    if (d.mo) parts.push(P.MOODS[d.mo - 1].k);
+    if (d.en) parts.push(P.ENERGIES[d.en - 1].k);
+    if (d.wh) parts.push(P.WHERES[d.wh - 1].k);
+    if (habits) parts.push(habits === 1 ? 'عادة واحدة' : P.ar(habits) + ' عادات');
+    if (note) parts.push('سطر');
+    var title = n >= 4 ? 'يومك اتسجل' : (n ? 'كمّل يومك' : 'سجّل يومك');
+    return '<a class="logcard' + (n ? ' on' : '') + '" href="#/log/' + k + '">' +
+      '<span class="lc-ic">' + (n ? CHECK : PEN) + '</span>' +
+      '<span class="lc-tx"><b>' + title + '</b>' +
+      '<em>' + (n ? P.esc(parts.join(' · ')) : 'خمس لمسات، أقل من دقيقة') + '</em></span>' +
+      '<i class="lc-go">‹</i></a>';
   };
 
   /* ---------------- header / sections ---------------- */
@@ -533,6 +554,17 @@
       P.save(); P.haptic(10);
       var eb = el.parentNode.querySelectorAll('[data-act="energy"]');
       for (var ej = 0; ej < eb.length; ej++) eb[ej].classList.toggle('on', +eb[ej].getAttribute('data-v') === ed.en);
+    } else if (a === 'wh') {
+      var wk = el.getAttribute('data-k'), wv = +el.getAttribute('data-v');
+      var wd = P.day(wk);
+      wd.wh = wd.wh === wv ? 0 : wv;
+      P.save(); P.haptic(10);
+      var wb = el.parentNode.querySelectorAll('[data-act="wh"]');
+      for (var wi = 0; wi < wb.length; wi++) {
+        var won = +wb[wi].getAttribute('data-v') === wd.wh;
+        wb[wi].classList.toggle('on', won);
+        wb[wi].setAttribute('aria-pressed', won ? 'true' : 'false');
+      }
     } else if (a === 'tagwin') {
       P.tagSheet(+el.getAttribute('data-i'));
     } else if (a === 'filtertag') {

@@ -193,7 +193,7 @@ input:focus,textarea:focus{outline:0}
 
 /* ---------------- month ---------------- */
 .mcard{display:flex;gap:8px;padding:0 0 14px;flex-wrap:wrap}
-.mstat{flex:1 1 30%;min-width:96px;background:var(--cream2);border-radius:14px;padding:10px 12px}
+.mstat{flex:1 1 calc(50% - 4px);min-width:0;background:var(--cream2);border-radius:14px;padding:10px 12px}
 .mstat.wide{flex:1 1 100%}
 .mstat b{display:block;font:400 22px/1.2 var(--serif);color:var(--rose)}
 .mstat span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -409,3 +409,54 @@ li.ph{border:1px dashed var(--line2);border-radius:12px;margin:0;background:var(
   .wrap{padding:18px 22px 44px}
   .hd h1{font-size:30px}
 }
+
+/* ---------------- the daily entry ---------------- */
+.logcard{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;margin:0 0 12px;
+  border-radius:16px;background:var(--pink);color:var(--rose-d);text-decoration:none;
+  transition:background .16s,transform .12s}
+.logcard.on{background:var(--cream2);color:var(--ink2)}
+.logcard:active{transform:scale(.99)}
+.lc-ic{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--surface);color:var(--rose)}
+.lc-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lc-tx{flex:1;min-width:0}
+.lc-tx b{display:block;font-size:16px;font-weight:400;line-height:1.35}
+.lc-tx em{display:block;font-style:normal;font-size:12.5px;color:var(--ink3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logcard.on .lc-tx em{color:var(--ink2)}
+.lc-go{flex:0 0 auto;font-style:normal;font-size:20px;color:var(--ink3);transform:scaleX(-1)}
+.whgrid{display:flex;gap:6px;padding:2px 0 2px}
+.wh{flex:1;min-width:0;min-height:52px;padding:0 5px;border-radius:13px;border:1px solid var(--line2);
+  text-align:center;font-size:14px;line-height:1.25;color:var(--ink);
+  transition:background .16s,border-color .16s,color .16s}
+.wh.on{background:var(--pink2);border-color:var(--pink2);color:var(--rose-d)}
+.wh:active{transform:scale(.99)}
+.donebtn{width:100%;min-height:52px;border-radius:14px;background:var(--rose);color:#fffdf8;font-size:16px}
+.donebtn:active{opacity:.92}
+
+/* ---------------- the year map ---------------- */
+.ymap{padding:8px 0 2px}
+.ymrow{display:flex;align-items:center;gap:6px;height:15px}
+.ymname{flex:0 0 30px;font-size:10.5px;color:var(--ink3);text-align:start;white-space:nowrap;overflow:hidden}
+.ymcells{display:grid;grid-template-columns:repeat(31,1fr);gap:1.5px;flex:1;min-width:0}
+.ymc{display:block;height:9px;border-radius:2px;background:color-mix(in srgb,var(--line) 42%,transparent)}
+.ymc.pad{background:transparent}
+.ymc.rest{border:1px solid var(--line2);background:transparent}
+.ymc.now{box-shadow:0 0 0 1.4px var(--rose)}
+
+/* three numbers a month */
+.mtab{padding:2px 0 4px}
+.mrow2{display:flex;align-items:center;gap:6px;min-height:46px;border-bottom:1px solid var(--line);text-decoration:none}
+.mrow2:last-child{border-bottom:0}
+.mrow2:active{background:var(--cream2)}
+.mr-n{flex:1;min-width:0;font:400 15.5px/1.2 var(--serif);color:var(--ink)}
+.mr-v{flex:0 0 60px;display:flex;flex-direction:column;align-items:flex-end}
+.mr-v b{font:400 15px/1.1 var(--serif);color:var(--rose)}
+.mr-v em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-top:2px}
+
+/* one trend */
+.spark{display:block;width:100%;height:62px;margin:4px 0 0;overflow:visible}
+.spl{stroke:var(--line);stroke-width:1}
+.spl2{stroke:var(--rose);stroke-width:1.8;stroke-linecap:round;opacity:.8}
+.spd{fill:var(--rose)}
+.spaxis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:-2px}

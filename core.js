@@ -19,8 +19,10 @@ window.P = (function () {
     { k: 'يوم جميل', c: '#b5727a' }
   ];
   var ENERGIES = [{ k: 'هادي' }, { k: 'عادي' }, { k: 'نشيط' }];
+  /* "أنا فين في ده": three states, one tap each. a description, never a score */
+  var WHERES = [{ k: 'كويس في' }, { k: 'محتاج رعاية' }, { k: 'أضعف حاجة' }];
 
-  var P = { AM: AM, AD: AD, SD: SD, WD: WD, MOODS: MOODS, ENERGIES: ENERGIES, screens: {}, ui: {}, state: null };
+  var P = { AM: AM, AD: AD, SD: SD, WD: WD, MOODS: MOODS, ENERGIES: ENERGIES, WHERES: WHERES, screens: {}, ui: {}, state: null };
 
   /* ---------------- text ---------------- */
   P.ar = function (v) {
@@ -83,7 +85,7 @@ window.P = (function () {
     var b = blank(), x;
     if (!s || typeof s !== 'object') s = b;
     s.v = 1;
-    s.gen = 2;
+    s.gen = 3;
     if (!s.start) s.start = P.todayKey();
     if (s.seen == null) s.seen = 0;
     if (!s.setup) s.setup = b.setup;
@@ -131,6 +133,8 @@ window.P = (function () {
       if (d.right == null) d.right = '';
       if (d.mo == null) d.mo = 0;
       if (d.en == null) d.en = 0;
+      if (d.wh == null) d.wh = 0;
+      if (d.note == null) d.note = '';
       if (!Array.isArray(d.extra)) d.extra = [];
     }
     /* weeks */
@@ -233,7 +237,7 @@ window.P = (function () {
   P.day = function (k) {
     var D = P.state.days;
     if (!D[k]) {
-      D[k] = { l: [{ t: '', d: false }, { t: '', d: false }, { t: '', d: false }], h: [], rest: false, right: '', mo: 0, en: 0, extra: [] };
+      D[k] = { l: [{ t: '', d: false }, { t: '', d: false }, { t: '', d: false }], h: [], rest: false, right: '', mo: 0, en: 0, wh: 0, note: '', extra: [] };
       P.save();
     }
     var d = D[k];
@@ -245,6 +249,8 @@ window.P = (function () {
     if (d.right == null) d.right = '';
     if (d.mo == null) d.mo = 0;
     if (d.en == null) d.en = 0;
+    if (d.wh == null) d.wh = 0;
+    if (d.note == null) d.note = '';
     if (!Array.isArray(d.extra)) d.extra = [];
     return d;
   };
@@ -260,6 +266,39 @@ window.P = (function () {
     return m;
   };
   P.monthPeek = function (ym) { return P.state.months[ym] || null; };
+
+  /* ---------------- the year in numbers ---------------- */
+  /* the twelve months of his year: the same window the 52-week chart starts in */
+  P.yearMonths = function () {
+    var s = P.weekStart(1);
+    var y = s.getFullYear(), m = s.getMonth(), out = [];
+    for (var i = 0; i < 12; i++) {
+      var d = new Date(y, m + i, 1);
+      out.push({ ym: P.ym(d), name: AM[d.getMonth()], year: d.getFullYear() });
+    }
+    return out;
+  };
+
+  /* days logged, average mood, how much of the habits got done */
+  P.monthStats = function (ym) {
+    var p = String(ym).split('-'), y = +p[0], mo = +p[1] - 1;
+    var days = new Date(y, mo + 1, 0).getDate();
+    var logged = 0, mood = 0, moodN = 0, ticks = 0, rest = 0;
+    for (var i = 1; i <= days; i++) {
+      var k = ym + '-' + P.pad(i), d = P.state.days[k];
+      if (!d) continue;
+      if (P.touched(k)) logged++;
+      if (d.rest) rest++;
+      if (d.mo) { mood += +d.mo; moodN++; }
+      (d.h || []).forEach(function (x) { if (x) ticks++; });
+    }
+    var H = (P.state.habits || []).length || 1;
+    return {
+      days: days, logged: logged, rest: rest,
+      mood: moodN ? mood / moodN : 0, moodN: moodN,
+      ticks: ticks, habit: logged ? Math.min(1, ticks / (H * logged)) : 0
+    };
+  };
 
   /* how much of the day is marked */
   P.score = function (k) {
@@ -293,7 +332,8 @@ window.P = (function () {
     var any = false;
     (d.l || []).forEach(function (x) { if (x.d) any = true; });
     (d.h || []).forEach(function (x) { if (x) any = true; });
-    if (d.mo || d.en) any = true;
+    if (d.mo || d.en || d.wh) any = true;
+    if (d.note && String(d.note).trim()) any = true;
     return any;
   };
 

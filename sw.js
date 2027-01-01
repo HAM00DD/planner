@@ -1,4 +1,4 @@
-var CACHE = 'planner-v5';
+var CACHE = 'planner-v6';
 var FILES = ['./', './index.html', './styles.css', './fix.css', './core.js', './ui.js',
   './screens-day.js', './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg'];
 

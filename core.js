@@ -11,14 +11,15 @@ window.P = (function () {
   var SD = ['سبت', 'حد', 'اثن', 'ثلث', 'أرب', 'خم', 'جم'];
   var WD = ['صحة', 'بيت', 'عقل ونمو', 'لعب وراحة', 'حب', 'فلوس', 'عيلة وأصحاب', 'شغل'];
   /* mood: pale sand -> rose. never red, never a warning colour */
-  /* mood: five even steps of one warm sand->clay ramp, so the scale reads as a
-     scale next to the blue. never red, never a warning colour */
+  /* mood: one warm sand->clay ramp, one face each, and the word under it.
+     index 0 is the hardest day, index 4 the best - the stored value (1..5)
+     keeps its meaning, so his old entries do not change. never a warning colour */
   var MOODS = [
-    { k: 'تعبان', c: '#ece0d1' },
-    { k: 'مش تمام', c: '#ddc7ae' },
-    { k: 'عادي', c: '#c9a67f' },
-    { k: 'حلو', c: '#b0835a' },
-    { k: 'يوم جميل', c: '#8f5f38' }
+    { k: 'يوم صعب', c: '#ece0d1', fg: '#2b241d', f: 1 },
+    { k: 'تعبان',   c: '#ddc7ae', fg: '#2b241d', f: 2 },
+    { k: 'عادي',    c: '#c9a67f', fg: '#241d16', f: 3 },
+    { k: 'كويس',    c: '#b0835a', fg: '#ffffff', f: 4 },
+    { k: 'ممتاز',   c: '#8f5f38', fg: '#ffffff', f: 5 }
   ];
   var ENERGIES = [{ k: 'هادي' }, { k: 'عادي' }, { k: 'نشيط' }];
   /* "أنا فين في ده": three states, one tap each. a description, never a score */

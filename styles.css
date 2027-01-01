@@ -152,12 +152,18 @@ input:focus,textarea:focus{outline:0}
 .moodbar{display:flex;flex-direction:column;gap:2px;padding:2px 0 10px}
 .mrow{display:flex;align-items:center;gap:12px;min-height:46px}
 .mlab{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.04em;min-width:48px}
-.mdots{display:flex;gap:10px}
-.mdot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px}
-.mdot i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(20,23,26,.10);
-  background:var(--mc);
-  transition:background .16s,transform .16s,border-color .16s}
-.mdot.on i{background:var(--mc);border-color:var(--mc);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--acc)}
+.mrow.stack{display:block}
+.mrow.stack .mlab{display:block;margin-bottom:9px}
+.moods{display:flex;justify-content:space-between;gap:4px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:0;padding:2px 0 4px;border-radius:9px}
+.mood .mf{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+  background:var(--mc);color:var(--mfg);transition:transform .16s,box-shadow .16s}
+.mood .mf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mood .mf svg circle{fill:currentColor;stroke:none}
+.mood span{font-size:10.5px;line-height:1.15;color:var(--mut);text-align:center;white-space:nowrap}
+.mood.on .mf{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--acc);transform:scale(1.04)}
+.mood.on span{color:var(--acc);font-weight:600}
+.mood:active .mf{transform:scale(.94)}
 .echips{display:flex;gap:6px}
 .echip{min-height:34px;padding:0 12px;border-radius:7px;border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
 .echip.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc);font-weight:500}

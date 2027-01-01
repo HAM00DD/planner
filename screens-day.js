@@ -14,11 +14,12 @@
   function moodRow(k) {
     var day = P.day(k);
     var h = '<div class="moodbar">';
-    h += '<div class="mrow"><span class="mlab">مزاجك</span><div class="mdots">';
+    h += '<div class="mrow stack"><span class="mlab">مزاجك</span><div class="moods">';
     P.MOODS.forEach(function (m, i) {
       var v = i + 1;
-      h += '<button type="button" class="mdot' + (day.mo === v ? ' on' : '') + '" data-act="mood" data-k="' + k + '" data-v="' + v +
-        '" style="--mc:' + m.c + '" aria-label="' + P.esc(m.k) + '" aria-pressed="' + (day.mo === v) + '"><i></i></button>';
+      h += '<button type="button" class="mood' + (day.mo === v ? ' on' : '') + '" data-act="mood" data-k="' + k + '" data-v="' + v +
+        '" style="--mc:' + m.c + ';--mfg:' + m.fg + '" aria-label="' + P.esc(m.k) + '" aria-pressed="' + (day.mo === v) + '">' +
+        '<i class="mf">' + P.face(m.f) + '</i><span>' + P.esc(m.k) + '</span></button>';
     });
     h += '</div></div>';
     h += '<div class="mrow"><span class="mlab">طاقتك</span><div class="echips">';

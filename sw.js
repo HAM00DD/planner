@@ -1,4 +1,4 @@
-var CACHE = 'planner-v8';
+var CACHE = 'planner-v9';
 var FILES = ['./', './index.html', './styles.css', './core.js', './ui.js',
   './screens-day.js', './screens-month.js', './screens-more.js', './manifest.webmanifest', './icon.svg',
   './fonts/IBMPlexSansArabic-Regular.ttf', './fonts/IBMPlexSansArabic-Medium.ttf',

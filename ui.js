@@ -189,6 +189,24 @@
     return '<div class="fld">' + (label ? '<span class="lab">' + P.esc(label) + '</span>' : '') +
       P.tx(path, val, ph) + '</div>';
   };
+  /* five faces, one per mood level: 1 the hardest day -> 5 the best.
+     the mouth shape is the difference, so the row still reads in one colour */
+  var FACES = {
+    1: { brows: '<path d="M6.4 6.6l3 1.6M17.6 6.6l-3 1.6"></path>',
+         mouth: '<path d="M7.4 17.8Q12 12.2 16.6 17.8"></path>' },
+    2: { mouth: '<path d="M8.2 16.6Q12 13.4 15.8 16.6"></path>' },
+    3: { mouth: '<path d="M8.5 15.4H15.5"></path>' },
+    4: { mouth: '<path d="M8.2 14.1Q12 17.3 15.8 14.1"></path>' },
+    5: { mouth: '<path d="M7.3 13.3h9.4a4.7 4.7 0 0 1-9.4 0z" fill="currentColor" stroke="none"></path>' }
+  };
+  P.face = function (lvl) {
+    var m = FACES[lvl] || FACES[3];
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<circle cx="8.7" cy="9.9" r="1.45"></circle>' +
+      '<circle cx="15.3" cy="9.9" r="1.45"></circle>' +
+      (m.brows || '') + m.mouth + '</svg>';
+  };
+
   P.area = function (label, path, val, ph, rows) {
     return '<label class="fld area"><span>' + P.esc(label) + '</span>' +
       '<textarea data-in="' + path + '" rows="' + (rows || 3) + '" placeholder="' + P.esc(ph || '') + '">' + P.esc(val || '') + '</textarea></label>';

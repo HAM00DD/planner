@@ -11,6 +11,14 @@
   }
   P.dayStats = dayStats;
 
+  /* the counter beside حاجات النهاردة counts only what that list holds:
+     tasks with a text, halves at half - the habits have their own section */
+  function listStats(k) {
+    var d = P.day(k);
+    return { done: P.taskPts(d), total: P.taskCount(d) };
+  }
+  P.listStats = listStats;
+
   function moodRow(k) {
     var day = P.day(k);
     var h = '<div class="moodbar">';
@@ -66,7 +74,7 @@
     var key = r.a || P.todayKey();
     var d = P.parse(key), n = P.weekNo(key), w = P.week(n), day = P.day(key);
     var isT = key === P.todayKey();
-    var st = dayStats(key);
+    var st = dayStats(key), ls = listStats(key);
     var prev = P.ymd(P.addDays(d, -1)), next = P.ymd(P.addDays(d, 1));
 
     var h = '<div class="screen" data-swipe data-prev="#/today/' + prev + '" data-next="#/today/' + next + '" data-pull="1">';
@@ -102,7 +110,7 @@
       items += P.line({ path: 'days.' + key + '.l.' + i, ph: i === 0 ? 'أول حاجة' : (i === 1 ? 'تاني حاجة' : 'تالت حاجة'), list: 'days.' + key + '.l', i: i });
     });
     h += '<section class="blk main">' +
-      '<div class="mhead"><h2>حاجات النهاردة</h2><span class="mcount"><b>' + P.num(st.done) + '</b><span class="mtot"> من ' + P.ar(st.total) + '</span></span></div>' +
+      '<div class="mhead"><h2>حاجات النهاردة</h2>' + (ls.total ? '<span class="mcount"><b>' + P.num(ls.done) + '</b><span class="mtot"> من ' + P.ar(ls.total) + '</span></span>' : '') + '</div>' +
       '<ul class="lines grow" data-dd="days.' + key + '.l">' + items + '</ul>' +
       '<button type="button" class="addbtn" data-act="addto" data-path="days.' + key + '.l" data-ph="حاجة كمان"><i>' + P.icon.plus + '</i>حاجة كمان</button>' +
       '<p class="fine">دوس على الدايرة: خلصت تمام، وبعدها نص، وبعدها لسه - ولو لسه بتسألك تنقلها فين.</p>' +

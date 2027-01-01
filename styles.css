@@ -83,7 +83,8 @@ input:focus,textarea:focus{outline:0}
 .mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:18px 0 8px;border-bottom:1px solid var(--line)}
 .blk h2{margin:0;font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.05em}
 .blk>.mhead+h2{margin-top:14px}
-.mcount{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mcount{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.mcount .mtot{font-weight:500;color:var(--ink2)}
 .mcount b{font-weight:600;color:var(--ink)}
 .sub{margin:14px 0 0;font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.05em}
 .fine{margin:8px 0 2px;font-size:11.5px;line-height:1.65;color:var(--mut)}

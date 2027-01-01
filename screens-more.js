@@ -416,7 +416,7 @@
       '<button type="button" class="io-btn danger" data-act="twice" data-fn="reset">امسح كل حاجة</button>', { closed: true });
 
     h += P.sec('st-about', 'عن التطبيق',
-      '<p class="lead">مفكرتي · النسخة ٥ · شغالة أوفلاين وكل حاجة على جهازك.</p>' +
+      '<p class="lead">مفكرتي · النسخة ٥٫١ · شغالة أوفلاين وكل حاجة على جهازك.</p>' +
       '<p class="fine">مساحة البيانات: ' + P.ar(Math.round((JSON.stringify(P.state).length / 1024) * 10) / 10) + ' كيلوبايت</p>', { closed: true });
     return h;
   }
